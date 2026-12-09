@@ -29,6 +29,7 @@ on:
 env:
   NDK_VERSION: "25.1.8937393"
   GAME_APK_PATH: "vendor/samp-mobile-1.0.7.apk"
+  GAME_APK_RELEASE_TAG: "game-apk"
   SOURCE_ARCHIVE: "samp-agent-repo.zip"
 
 jobs:
@@ -194,7 +195,18 @@ jobs:
           test -f ci/build-panel-native.sh
           test -f ci/inject_loadlibrary.py
 
-      - name: Verificar se o APK vendor existe
+      - name: Baixar o APK do jogo a partir de uma Release (sem precisar commitar/LFS)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p vendor
+          gh release download "${GAME_APK_RELEASE_TAG}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --pattern "samp-mobile-1.0.7.apk" \
+            --dir vendor \
+            --clobber 2>&1 || echo "::notice::Nenhuma Release '${GAME_APK_RELEASE_TAG}' com esse arquivo encontrada — veja vendor/README.md."
+
+      - name: Verificar se o APK está presente
         id: check
         run: |
           if [ -f "${GAME_APK_PATH}" ]; then
