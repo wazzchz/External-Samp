@@ -222,22 +222,34 @@ jobs:
           name: agent-armeabi-v7a
           path: agent-libs
 
-      - name: Instalar apktool + uber-apk-signer
+      - name: Instalar apktool (jar oficial, fixado) + uber-apk-signer
         if: steps.check.outputs.present == 'true'
         run: |
-          sudo apt-get update && sudo apt-get install -y apktool
+          set -euo pipefail
+          # O pacote `apktool` do apt (Ubuntu) vem com um aapt empacotado que
+          # falha para extrair neste runner ("Could not extract resource:
+          # /prebuilt/linux/aapt_64"). Em vez de depender dele, baixamos o
+          # .jar oficial (versão fixada) e apontamos explicitamente para o
+          # aapt que já vem com o Android SDK do runner via -aapt.
+          curl -sL -o apktool.jar \
+            https://github.com/iBotPeaches/Apktool/releases/download/v2.9.3/apktool_2.9.3.jar
           curl -sL -o uber-apk-signer.jar \
             https://github.com/patrickfav/uber-apk-signer/releases/latest/download/uber-apk-signer.jar
+          AAPT_BIN="$(find "${ANDROID_HOME}/build-tools" -maxdepth 2 -name aapt -type f | sort -V | tail -1)"
+          test -n "$AAPT_BIN" || { echo "::error::nenhum aapt encontrado em \$ANDROID_HOME/build-tools"; exit 1; }
+          chmod +x "$AAPT_BIN"
+          echo "AAPT_BIN=$AAPT_BIN" >> "$GITHUB_ENV"
+          echo "usando aapt em: $AAPT_BIN"
 
       - name: Decodificar, injetar loadLibrary, remontar, assinar
         if: steps.check.outputs.present == 'true'
         run: |
           set -euo pipefail
-          apktool d -f "${GAME_APK_PATH}" -o samp-src
+          java -jar apktool.jar d -f -aapt "$AAPT_BIN" "${GAME_APK_PATH}" -o samp-src
           mkdir -p samp-src/lib/armeabi-v7a
           cp agent-libs/libSCAnd_ext.so agent-libs/libSCAnd_core.so samp-src/lib/armeabi-v7a/
           python3 ci/inject_loadlibrary.py samp-src
-          apktool b samp-src -o samp-patched-unsigned.apk
+          java -jar apktool.jar b -aapt "$AAPT_BIN" samp-src -o samp-patched-unsigned.apk
           java -jar uber-apk-signer.jar --apks samp-patched-unsigned.apk --out signed
 
       - uses: actions/upload-artifact@v4
