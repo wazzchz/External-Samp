@@ -29,6 +29,7 @@ on:
 env:
   NDK_VERSION: "25.1.8937393"
   GAME_APK_PATH: "vendor/samp-mobile-1.0.7.apk"
+  SOURCE_ARCHIVE: "samp-agent-repo.zip"
 
 jobs:
   build-agent:
@@ -36,6 +37,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Extrair fontes do projeto ZIP
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SOURCE_ARCHIVE" ]; then
+            echo "::error::Arquivo $SOURCE_ARCHIVE não encontrado na raiz do repositório."
+            ls -la
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/project"
+          unzip -oq "$SOURCE_ARCHIVE" -d "$RUNNER_TEMP/project" -x '.github/workflows/build.yml'
+          cp -a "$RUNNER_TEMP/project/." "$GITHUB_WORKSPACE/"
+          test -f ci/build-agent.sh
+          test -f ci/build-panel-native.sh
+          test -f ci/inject_loadlibrary.py
 
       - name: Instalar NDK ${{ env.NDK_VERSION }}
         run: |
@@ -68,6 +84,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Extrair fontes do projeto ZIP
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SOURCE_ARCHIVE" ]; then
+            echo "::error::Arquivo $SOURCE_ARCHIVE não encontrado na raiz do repositório."
+            ls -la
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/project"
+          unzip -oq "$SOURCE_ARCHIVE" -d "$RUNNER_TEMP/project" -x '.github/workflows/build.yml'
+          cp -a "$RUNNER_TEMP/project/." "$GITHUB_WORKSPACE/"
+          test -f ci/build-agent.sh
+          test -f ci/build-panel-native.sh
+          test -f ci/inject_loadlibrary.py
 
       - name: Instalar NDK ${{ env.NDK_VERSION }}
         run: |
@@ -104,6 +135,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Extrair fontes do projeto ZIP
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SOURCE_ARCHIVE" ]; then
+            echo "::error::Arquivo $SOURCE_ARCHIVE não encontrado na raiz do repositório."
+            ls -la
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/project"
+          unzip -oq "$SOURCE_ARCHIVE" -d "$RUNNER_TEMP/project" -x '.github/workflows/build.yml'
+          cp -a "$RUNNER_TEMP/project/." "$GITHUB_WORKSPACE/"
+          test -f ci/build-agent.sh
+          test -f ci/build-panel-native.sh
+          test -f ci/inject_loadlibrary.py
+
       - uses: actions/download-artifact@v4
         with:
           name: panel-native-jniLibs
@@ -132,6 +178,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Extrair fontes do projeto ZIP
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SOURCE_ARCHIVE" ]; then
+            echo "::error::Arquivo $SOURCE_ARCHIVE não encontrado na raiz do repositório."
+            ls -la
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/project"
+          unzip -oq "$SOURCE_ARCHIVE" -d "$RUNNER_TEMP/project" -x '.github/workflows/build.yml'
+          cp -a "$RUNNER_TEMP/project/." "$GITHUB_WORKSPACE/"
+          test -f ci/build-agent.sh
+          test -f ci/build-panel-native.sh
+          test -f ci/inject_loadlibrary.py
 
       - name: Verificar se o APK vendor existe
         id: check
