@@ -4,7 +4,7 @@
 # 1:1 um script PowerShell já existente para Linux -- veja
 # ci/build-agent.sh / build-panel-native.sh, que são exatamente a mesma
 # invocação de compilador que build-agent.ps1 / build-imgui.ps1, só no
-# toolchain NDK Linux em vez de Windows:
+# toolchain NDK Linux em avez de Windows:
 #   build-agent         -> ci/build-agent.sh        (libSCAnd_core.so, libSCAnd_ext.so)
 #   build-panel-native  -> ci/build-panel-native.sh  (libsamp_panel.so, ambas ABIs)
 #   build-panel-apk     -> ./gradlew :app:assembleDebug (SAMP-ImGui-VolumeUp debug APK)
@@ -237,9 +237,15 @@ jobs:
             https://github.com/patrickfav/uber-apk-signer/releases/latest/download/uber-apk-signer.jar
           AAPT_BIN="$(find "${ANDROID_HOME}/build-tools" -maxdepth 2 -name aapt -type f | sort -V | tail -1)"
           test -n "$AAPT_BIN" || { echo "::error::nenhum aapt encontrado em \$ANDROID_HOME/build-tools"; exit 1; }
-          chmod +x "$AAPT_BIN"
+          # O aapt do SDK pre-instalado no runner ja vem executavel; o chmod
+          # e so uma garantia e pode falhar com "Operation not permitted" se
+          # o arquivo pertence a root sem o executor ter esse direito -- não
+          # é motivo pra falhar o job, já está executável do jeito que veio.
+          chmod +x "$AAPT_BIN" 2>/dev/null || true
           echo "AAPT_BIN=$AAPT_BIN" >> "$GITHUB_ENV"
           echo "usando aapt em: $AAPT_BIN"
+          ls -l "$AAPT_BIN"
+          test -x "$AAPT_BIN" || { echo "::error::$AAPT_BIN nao esta executavel"; exit 1; }
 
       - name: Decodificar, injetar loadLibrary, remontar, assinar
         if: steps.check.outputs.present == 'true'
